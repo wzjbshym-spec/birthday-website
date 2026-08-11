@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎂 Happy Birthday! 线条小狗的生日祝福</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CSS VARIABLES & RESET
+    ============================================ */
+    :root {
+      --candy-pink: #FFB4C8;
+      --candy-purple: #D4A5FF;
+      --candy-blue: #A8D8FF;
+      --candy-mint: #B8F0D8;
+      --candy-orange: #FFD4A8;
+      --candy-yellow: #FFE4A8;
+      --candy-red: #FFB4B4;
+
+      --bg-gradient-start: #FFF8FA;
+      --bg-gradient-mid: #F5EEFF;
+      --bg-gradient-end: #EEF5FF;
+
+      --text-main: #5D4E6D;
+      --text-light: #8B7B9B;
+      --card-bg: rgba(255,255,255,0.92);
+      --card-border: rgba(255,180,200,0.4);
+      --card-shadow: rgba(180,160,200,0.15);
+      --glow-pink: 0 4px 20px rgba(255,180,200,0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', system-ui, sans-serif;
+      color: var(--text-main);
+    }
+
+    /* ============================================
+       PAGE CONTAINER
+    ============================================ */
+    .page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      transform: scale(0.98);
+    }
+
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .page.exiting {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+
+    .transition-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--candy-pink), var(--candy-purple), var(--candy-blue));
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 0.6;
+    }
+
+    /* ============================================
+       PAGE 1: LOADING MEMORIES
+    ============================================ */
+    #page1 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 背景图 - 强制铺满整屏，无留白 */
+    .bg-illustration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('images/线条小狗背景图.webp');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Rain effect */
+    .rain-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 15px;
+      background: linear-gradient(to bottom, transparent, rgba(200,180,220,0.35), transparent);
+      border-radius: 50%;
+      animation: rainFall linear infinite;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-15px); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* 文字卡片 */
+    .text-card {
+      position: relative;
+      z-index: 10;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 30px;
+      padding: 2.2rem 3rem;
+      text-align: center;
+      box-shadow: var(--glow-pink);
+      border: 2px solid rgba(255,180,200,0.4);
+      max-width: 90vw;
+    }
+
+    .loading-title {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 0.8rem;
+      letter-spacing: 2px;
+    }
+
+    /* 百分比文字 */
+    .progress-text {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: 1.15rem;
+      color: var(--candy-purple);
+      margin-bottom: 0.5rem;
+      min-height: 1.4em;
+    }
+
+    /* 进度条 */
+    .progress-container {
+      width: min(85%, 300px);
+      height: 14px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50px;
+      margin: 0 auto 0.5rem;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid rgba(212,165,255,0.35);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--candy-pink), var(--candy-purple), var(--candy-blue));
+      border-radius: 50px;
+      box-shadow: 0 0 12px rgba(212,165,255,0.5);
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+      animation: shimmer 1.2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Yes按钮 */
+    .button-container {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.2rem;
+    }
+
+    .yes-btn {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: 1.3rem;
+      padding: 0.75rem 2.4rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--candy-pink), var(--candy-purple));
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow: var(--glow-pink);
+    }
+
+    .yes-btn:hover {
+      transform: scale(1.1) translateY(-3px);
+      box-shadow: 0 8px 30px rgba(255,180,200,0.5);
+    }
+
+    .yes-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 装饰emoji - 环绕卡片分布 */
+    .deco-emoji {
+      position: absolute;
+      font-size: 2.2rem;
+      z-index: 5;
+      animation: floatDeco 4.5s ease-in-out infinite;
+      opacity: 0.8;
+      user-select: none;
+    }
+
+    @keyframes floatDeco {
+      0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
+      25% { transform: translateY(-15px) translateX(8px) rotate(5deg); }
+      50% { transform: translateY(-8px) translateX(-5px) rotate(-3deg); }
+      75% { transform: translateY(-18px) translateX(6px) rotate(4deg); }
+    }
+
+    /* 小装饰 */
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--candy-yellow);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      animation: sparkleAnim 2.5s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    @keyframes sparkleAnim {
+      0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 0.9; }
+    }
+
+    /* ============================================
+       PAGE 2: 地图页 - 真实地图卡通风格
+    ============================================ */
+    #page2 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #FFF0F5, #F0E6FF, #E6F0FF);
+      overflow: hidden;
+    }
+
+    .map-title {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+      text-align: center;
+      margin-bottom: 0.15rem;
+      color: var(--candy-purple);
+      letter-spacing: 3px;
+    }
+
+    .map-subtitle {
+      text-align: center;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .map-container {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      margin: 0.5rem auto;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      max-height: calc(100vh - 180px);
+    }
+
+    /* 手绘星星闪烁动画 */
+    .deco-star {
+      animation: starTwinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.2) rotate(10deg); opacity: 0.8; }
+    }
+
+    /* emoji轻微浮动动画 */
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* 手机端气泡框响应式 */
+    @media (max-width: 500px) {
+      .map-container {
+        margin: 0.3rem auto;
+      }
+      .map-svg {
+        max-height: calc(100vh - 160px);
+      }
+    }
+
+    /* 手机端缩小字体 */
+    @media (max-width: 400px) {
+      .map-svg text[font-size="11"] {
+        font-size: 9px !important;
+      }
+      .map-svg text[font-size="9"] {
+        font-size: 7px !important;
+      }
+    }
+
+    /* 图例 */
+    .map-legend {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 0.2rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .continue-btn {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: 1rem;
+      padding: 0.6rem 1.8rem;
+      border: 2px solid var(--candy-pink);
+      border-radius: 50px;
+      background: rgba(255,255,255,0.9);
+      color: var(--candy-pink);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.3rem;
+    }
+
+    .continue-btn:hover {
+      background: var(--candy-pink);
+      color: white;
+      transform: scale(1.05);
+      box-shadow: var(--glow-pink);
+    }
+
+    .arrow-down {
+      display: block;
+      margin-top: 0.15rem;
+      animation: bounce 1s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* ============================================
+       雨幕过渡 - 更明显
+    ============================================ */
+    .rain-transition {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .rain-transition.active {
+      opacity: 1;
+    }
+
+    .rain-transition .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 30px;
+      background: linear-gradient(to bottom, transparent, rgba(160,140,200,0.5), transparent);
+      border-radius: 50%;
+    }
+
+    .rain-transition .raindrop.thick {
+      width: 3px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, rgba(140,120,190,0.6), transparent);
+    }
+
+    /* ============================================
+       PAGE 3: 时间线
+    ============================================ */
+    #page3 {
+      min-height: 100%;
+      padding: 1.5rem 1rem 3rem;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-mid), var(--bg-gradient-end));
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .timeline-title {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--candy-purple);
+      letter-spacing: 3px;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 750px;
+      margin: 0 auto;
+      padding: 0 0.5rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--candy-pink), var(--candy-purple), var(--candy-blue));
+      transform: translateX(-50%);
+      border-radius: 2px;
+      box-shadow: 0 2px 10px rgba(255,180,200,0.3);
+    }
+
+    .timeline-item {
+      position: relative;
+      width: 50%;
+      padding: 0.5rem 1.2rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all 0.5s ease;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-item:nth-child(odd) {
+      left: 0;
+      text-align: right;
+    }
+
+    .timeline-item:nth-child(even) {
+      left: 50%;
+      text-align: left;
+    }
+
+    .timeline-item::before {
+      content: '🐾';
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.95);
+      border: 2px solid var(--candy-pink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: var(--glow-pink);
+      z-index: 10;
+    }
+
+    .timeline-item:nth-child(odd)::before {
+      right: -16px;
+      top: 16px;
+    }
+
+    .timeline-item:nth-child(even)::before {
+      left: -16px;
+      top: 16px;
+    }
+
+    .timeline-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 0.8rem;
+      box-shadow: 0 4px 15px var(--card-shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .timeline-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(255,180,200,0.25);
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      background: rgba(255,250,255,0.8);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.6rem;
+      border: 2px dashed rgba(200,180,220,0.4);
+      overflow: hidden;
+    }
+
+    .photo-placeholder.photo-replaced {
+      background: white;
+      border: none;
+      padding: 0;
+    }
+
+    .photo-placeholder.photo-replaced img {
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .timeline-text {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .final-blessing {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 1rem;
+    }
+
+    .blessing-text {
+      font-family: 'ZCOOL KuaiLe', cursive;
+      font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+      color: var(--candy-purple);
+      letter-spacing: 2px;
+    }
+
+    .blessing-emoji {
+      font-size: 1.6rem;
+      margin-top: 0.5rem;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* ============================================
+       PAGE 4: 烟花贺卡
+    ============================================ */
+    #page4 {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 768px) {
+      .text-card {
+        padding: 1.5rem 2rem;
+      }
+
+      .deco-emoji {
+        font-size: 1.8rem;
+      }
+
+      .timeline::before {
+        left: 12px;
+      }
+
+      .timeline-item {
+        width: 100%;
+        left: 0 !important;
+        text-align: left !important;
+        padding-left: 38px;
+        padding-right: 0.2rem;
+      }
+
+      .timeline-item::before {
+        left: 0 !important;
+        right: auto !important;
+        top: 12px !important;
+        transform: none !important;
+      }
+
+      .yes-btn {
+        font-size: 1.15rem;
+        padding: 0.65rem 2rem;
+      }
+
+      .fireworks-content {
+        padding: 1.6rem 2.2rem;
+      }
+
+      .celebration-emoji {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .text-card {
+        padding: 1.2rem 1.5rem;
+      }
+
+      .deco-emoji {
+        font-size: 1.5rem;
+      }
+
+      .timeline-card {
+        padding: 0.7rem;
+      }
+
+      .photo-placeholder.photo-replaced img {
+        max-height: 250px;
+      }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9996;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="transition-overlay" id="transition-overlay"></div>
+  <div class="rain-transition" id="rain-transition"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==========================================
+       PAGE 1: LOADING MEMORIES
+  ========================================== -->
+  <div class="page active" id="page1">
+    <div class="bg-illustration"></div>
+    <div class="rain-container" id="rain-container"></div>
+
+    <!-- 环绕卡片分布的装饰emoji -->
+    <div class="deco-emoji" style="top: 12%; left: 8%; animation-delay: 0s;">🎈</div>
+    <div class="deco-emoji" style="top: 8%; left: 25%; animation-delay: 0.4s;">💫</div>
+    <div class="deco-emoji" style="top: 15%; left: 45%; animation-delay: 0.8s;">🦴</div>
+    <div class="deco-emoji" style="top: 10%; right: 25%; animation-delay: 1.2s;">🌈</div>
+    <div class="deco-emoji" style="top: 12%; right: 8%; animation-delay: 1.6s;">🎀</div>
+
+    <div class="deco-emoji" style="bottom: 18%; left: 10%; animation-delay: 0.2s;">❤️</div>
+    <div class="deco-emoji" style="bottom: 14%; left: 28%; animation-delay: 0.6s;">✨</div>
+    <div class="deco-emoji" style="bottom: 20%; left: 48%; animation-delay: 1s;">🎁</div>
+    <div class="deco-emoji" style="bottom: 15%; right: 28%; animation-delay: 1.4s;">🐶</div>
+    <div class="deco-emoji" style="bottom: 18%; right: 10%; animation-delay: 1.8s;">💝</div>
+
+    <div class="deco-emoji" style="top: 40%; left: 5%; animation-delay: 0.3s;">🐾</div>
+    <div class="deco-emoji" style="top: 38%; right: 5%; animation-delay: 0.9s;">🐾</div>
+    <div class="deco-emoji" style="bottom: 38%; left: 5%; animation-delay: 1.1s;">🐾</div>
+    <div class="deco-emoji" style="bottom: 40%; right: 5%; animation-delay: 0.5s;">🐾</div>
+
+    <div class="text-card">
+      <h1 class="loading-title">Loading memories...</h1>
+      <div class="progress-text" id="progress-text">0%</div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="button-container">
+        <button class="yes-btn" onclick="goToPage(2)">Yes</button>
+        <button class="yes-btn" onclick="goToPage(2)">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PAGE 2: 地图页 - 卡通地图风格
+  ========================================== -->
+  <div class="page" id="page2">
+    <h2 class="map-title">✨ 我们的足迹 ✨</h2>
+    <p class="map-subtitle">温州 - 杭州 - 宁波 - 纽约 - 洛杉矶</p>
+
+    <div class="map-container">
+      <svg class="map-svg" viewBox="0 0 750 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 手绘地球渐变 -->
+          <radialGradient id="globeGrad" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#B8E8F0"/>
+            <stop offset="50%" stop-color="#87CEEB"/>
+            <stop offset="100%" stop-color="#5BA8C0"/>
+          </radialGradient>
+          <!-- 陆地渐变 -->
+          <linearGradient id="landFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#98FB98"/>
+            <stop offset="100%" stop-color="#7CCD7C"/>
+          </linearGradient>
+          <!-- 发光效果 -->
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <!-- 路径动画渐变 -->
+          <linearGradient id="flightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#87CEEB"/>
+            <stop offset="50%" stop-color="#DDA0DD"/>
+            <stop offset="100%" stop-color="#87CEEB"/>
+          </linearGradient>
+          <linearGradient id="railGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFB347"/>
+            <stop offset="100%" stop-color="#FFD700"/>
+          </linearGradient>
+        </defs>
+
+        <!-- ===== 环绕地球的 Emoji 装饰 ===== -->
+        <g class="deco-layer">
+          <!-- 上方环绕 -->
+          <g style="animation: subtleFloat 4s ease-in-out infinite;">
+            <text x="220" y="65" font-size="22" opacity="0.75">💖</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.3s;">
+            <text x="310" y="50" font-size="18" opacity="0.75">🌟</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.6s;">
+            <text x="375" y="45" font-size="20" opacity="0.75">✨</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.9s;">
+            <text x="440" y="50" font-size="18" opacity="0.75">💜</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 1.2s;">
+            <text x="530" y="65" font-size="22" opacity="0.75">💖</text>
+          </g>
+
+          <!-- 左侧环绕 -->
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.2s;">
+            <text x="55" y="160" font-size="20" opacity="0.75">🎀</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.5s;">
+            <text x="45" y="250" font-size="18" opacity="0.75">💙</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.8s;">
+            <text x="60" y="340" font-size="20" opacity="0.75">🌈</text>
+          </g>
+
+          <!-- 右侧环绕 -->
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.4s;">
+            <text x="690" y="160" font-size="20" opacity="0.75">🎀</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.7s;">
+            <text x="700" y="250" font-size="18" opacity="0.75">💛</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 1s;">
+            <text x="685" y="340" font-size="20" opacity="0.75">🌈</text>
+          </g>
+
+          <!-- 下方环绕 -->
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.15s;">
+            <text x="200" y="435" font-size="18" opacity="0.75">⭐</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.45s;">
+            <text x="375" y="445" font-size="20" opacity="0.75">💜</text>
+          </g>
+          <g style="animation: subtleFloat 4s ease-in-out infinite 0.75s;">
+            <text x="550" y="435" font-size="18" opacity="0.75">⭐</text>
+          </g>
+        </g>
+
+        <!-- ===== 手绘立体地球 ===== -->
+        <g transform="translate(375,250)">
+          <!-- 地球阴影 -->
+          <ellipse cx="8" cy="12" rx="145" ry="140" fill="rgba(0,0,0,0.1)"/>
+
+          <!-- 地球主体 -->
+          <circle cx="0" cy="0" r="140" fill="url(#globeGrad)" stroke="#5BA8C0" stroke-width="3"/>
+
+          <!-- 手绘经线 -->
+          <g stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.6">
+            <ellipse cx="0" cy="0" rx="70" ry="140"/>
+            <ellipse cx="0" cy="0" rx="35" ry="140"/>
+            <line x1="0" y1="-140" x2="0" y2="140"/>
+            <ellipse cx="0" cy="0" rx="105" ry="140" stroke-dasharray="8,4"/>
+          </g>
+
+          <!-- 手绘纬线 -->
+          <g stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.6">
+            <ellipse cx="0" cy="0" rx="140" ry="50"/>
+            <ellipse cx="0" cy="0" rx="140" ry="100" stroke-dasharray="8,4"/>
+            <line x1="-140" y1="0" x2="140" y2="0"/>
+          </g>
+
+          <!-- 手绘陆地轮廓 -->
+          <!-- 亚洲/中国区域 -->
+          <path d="M30,-90 Q65,-105 100,-90 Q135,-70 150,-35 Q165,5 150,45 Q130,80 85,90
+                   Q40,100 10,70 Q-15,35 0,-5 Q15,-50 30,-90 Z"
+                fill="url(#landFill)" stroke="#5A9A5A" stroke-width="2.5" stroke-linejoin="round"/>
+
+          <!-- 北美区域 -->
+          <path d="M-120,-50 Q-90,-70 -60,-55 Q-30,-40 -20,-15 Q-10,10 -25,35
+                   Q-40,55 -75,60 Q-110,60 -125,35 Q-135,5 -130,-25 Q-125,-45 -120,-50 Z"
+                fill="url(#landFill)" stroke="#5A9A5A" stroke-width="2.5" stroke-linejoin="round"/>
+
+          <!-- 日本 -->
+          <path d="M140,-30 Q155,-45 168,-30 Q162,-10 148,5 Q134,-10 140,-30 Z"
+                fill="#98FB98" stroke="#5A9A5A" stroke-width="1.5"/>
+        </g>
+
+        <!-- ===== 地点标注 ===== -->
+        <!-- 杭州 -->
+        <g transform="translate(440,130)">
+          <text x="0" y="-8" font-size="16" text-anchor="middle" filter="url(#softGlow)">📍</text>
+          <text x="0" y="14" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="11" font-weight="bold" fill="#5D4E6D">杭州</text>
+        </g>
+
+        <!-- 温州 -->
+        <g transform="translate(385,195)">
+          <text x="0" y="-8" font-size="16" text-anchor="middle" filter="url(#softGlow)">📍</text>
+          <text x="0" y="10" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="11" font-weight="bold" fill="#5D4E6D">温州</text>
+        </g>
+
+        <!-- 宁波 -->
+        <g transform="translate(500,195)">
+          <text x="0" y="-8" font-size="16" text-anchor="middle" filter="url(#softGlow)">📍</text>
+          <text x="0" y="10" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="11" font-weight="bold" fill="#5D4E6D">宁波</text>
+        </g>
+
+        <!-- 洛杉矶 -->
+        <g transform="translate(175,315)">
+          <text x="0" y="-28" font-size="18" text-anchor="middle" filter="url(#softGlow)">📍</text>
+          <text x="0" y="22" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="11" font-weight="bold" fill="#5D4E6D">洛杉矶</text>
+        </g>
+
+        <!-- 纽约 -->
+        <g transform="translate(240,255)">
+          <text x="0" y="-28" font-size="18" text-anchor="middle" filter="url(#softGlow)">📍</text>
+          <text x="0" y="22" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="11" font-weight="bold" fill="#5D4E6D">纽约</text>
+        </g>
+
+        <!-- ===== 航线路径（蓝色渐变虚线 + 飞机动画） ===== -->
+        <!-- 温州→纽约 -->
+        <path id="flight1" d="M385,195 Q280,50 240,255" fill="none" stroke="url(#flightGrad)"
+              stroke-width="3" stroke-dasharray="12,6" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" from="400" to="0" dur="2s" begin="0.5s" fill="freeze"/>
+        </path>
+        <g>
+          <text x="0" y="0" font-size="16" fill="#87CEEB" filter="url(#softGlow)">✈️</text>
+          <animateMotion dur="2.5s" begin="0.5s" fill="freeze">
+            <mpath href="#flight1"/>
+          </animateMotion>
+        </g>
+
+        <!-- 杭州→洛杉矶 -->
+        <path id="flight2" d="M440,130 Q250,20 175,315" fill="none" stroke="url(#flightGrad)"
+              stroke-width="3" stroke-dasharray="12,6" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" from="500" to="0" dur="2s" begin="1s" fill="freeze"/>
+        </path>
+        <g>
+          <text x="0" y="0" font-size="16" fill="#87CEEB" filter="url(#softGlow)">✈️</text>
+          <animateMotion dur="2.5s" begin="1s" fill="freeze">
+            <mpath href="#flight2"/>
+          </animateMotion>
+        </g>
+
+        <!-- ===== 高铁路径（橙色实线 + 高铁动画） ===== -->
+        <!-- 杭州→温州 -->
+        <path id="rail1" d="M440,130 Q412,162 385,195" fill="none" stroke="url(#railGrad)"
+              stroke-width="4" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" from="100" to="0" dur="0.8s" begin="1.5s" fill="freeze"/>
+        </path>
+        <g>
+          <text x="0" y="0" font-size="14" fill="#FFB347">🚄</text>
+          <animateMotion dur="1s" begin="1.5s" fill="freeze">
+            <mpath href="#rail1"/>
+          </animateMotion>
+        </g>
+
+        <!-- 温州→宁波 -->
+        <path id="rail2" d="M385,195 Q442,195 500,195" fill="none" stroke="url(#railGrad)"
+              stroke-width="4" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" from="115" to="0" dur="0.8s" begin="1.8s" fill="freeze"/>
+        </path>
+        <g>
+          <text x="0" y="0" font-size="14" fill="#FFB347">🚄</text>
+          <animateMotion dur="1s" begin="1.8s" fill="freeze">
+            <mpath href="#rail2"/>
+          </animateMotion>
+        </g>
+
+        <!-- 杭州→宁波 -->
+        <path id="rail3" d="M440,130 Q470,162 500,195" fill="none" stroke="url(#railGrad)"
+              stroke-width="4" stroke-linecap="round">
+          <animate attributeName="stroke-dashoffset" from="100" to="0" dur="0.8s" begin="2.1s" fill="freeze"/>
+        </path>
+        <g>
+          <text x="0" y="0" font-size="14" fill="#FFB347">🚄</text>
+          <animateMotion dur="1s" begin="2.1s" fill="freeze">
+            <mpath href="#rail3"/>
+          </animateMotion>
+        </g>
+
+        <!-- ===== 里程标签 ===== -->
+        <!-- 温州-纽约 -->
+        <g transform="translate(290,75)">
+          <rect x="-48" y="-12" width="96" height="24" rx="8" fill="white" stroke="#87CEEB" stroke-width="2"/>
+          <text x="0" y="5" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="9" fill="#5D4E6D">温州-纽约 12,000km</text>
+        </g>
+
+        <!-- 杭州-洛杉矶 -->
+        <g transform="translate(280,40)">
+          <rect x="-48" y="-12" width="96" height="24" rx="8" fill="white" stroke="#DDA0DD" stroke-width="2"/>
+          <text x="0" y="5" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="9" fill="#5D4E6D">杭州-洛杉矶 11,500km</text>
+        </g>
+
+        <!-- 杭州-温州 290km -->
+        <g transform="translate(365,115)">
+          <rect x="-28" y="-10" width="56" height="20" rx="6" fill="#FFF0D0" stroke="#FFB347" stroke-width="1.5"/>
+          <text x="0" y="4" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="8" fill="#5D4E6D">290km</text>
+        </g>
+
+        <!-- 温州-宁波 200km -->
+        <g transform="translate(442,245)">
+          <rect x="-28" y="-10" width="56" height="20" rx="6" fill="#FFF0D0" stroke="#FFB347" stroke-width="1.5"/>
+          <text x="0" y="4" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="8" fill="#5D4E6D">200km</text>
+        </g>
+
+        <!-- 杭州-宁波 150km -->
+        <g transform="translate(545,115)">
+          <rect x="-28" y="-10" width="56" height="20" rx="6" fill="#FFF0D0" stroke="#FFB347" stroke-width="1.5"/>
+          <text x="0" y="4" text-anchor="middle" font-family="ZCOOL KuaiLe, cursive" font-size="8" fill="#5D4E6D">150km</text>
+        </g>
+
+        <!-- 继续箭头 -->
+        <g transform="translate(350,400)">
+          <text x="0" y="0" font-size="20" text-anchor="middle" fill="#DDA0DD" filter="url(#softGlow)">⬇️</text>
+        </g>
+
+      </svg>
+    </div>
+
+    <button class="continue-btn" onclick="goToPage(3)">
+      继续
+      <span class="arrow-down">↓</span>
+    </button>
+  </div>
+
+    <button class="continue-btn" onclick="goToPage(3)">
+      继续
+      <span class="arrow-down">↓</span>
+    </button>
+  </div>
+
+  <!-- ==========================================
+       PAGE 3: 时间线
+  ========================================== -->
+  <div class="page" id="page3">
+    <h1 class="timeline-title">✨ 故事的开始 ✨</h1>
+
+    <div class="timeline" id="timeline">
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/故事开始的记忆.webp" alt="RA时期的记忆">
+          </div>
+          <p class="timeline-text">那年我成了你的RA，从此我们开始有了交集（这是我们刚加上彼此的记录）</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/第一套写真.webp" alt="第一套古风写真">
+          </div>
+          <p class="timeline-text">一起去拍了人生第一套古风写真</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/一起出去玩.webp" alt="一起出去玩">
+          </div>
+          <p class="timeline-text">一起出去玩，一起犯傻</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/一起出去玩1.webp" alt="疯疯癫癫的日子">
+          </div>
+          <p class="timeline-text">疯疯癫癫的日子</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/迪士尼.webp" alt="迪士尼">
+          </div>
+          <p class="timeline-text">和你打卡迪士尼</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/抢课.webp" alt="抢课">
+          </div>
+          <p class="timeline-text">帮你抢课的那些日子</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/ra退休.webp" alt="RA退休">
+          </div>
+          <p class="timeline-text">三年RA生涯结束，退休！🎓</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/第二套写真.webp" alt="第二套写真">
+          </div>
+          <p class="timeline-text">咱们的第二套写真</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/你美死了.webp" alt="你美死了">
+          </div>
+          <p class="timeline-text">你美死了！</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/最美的写真.webp" alt="最美的写真">
+          </div>
+          <p class="timeline-text">最美的写真</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/音乐节对镜裙子.webp" alt="音乐节裙子">
+          </div>
+          <p class="timeline-text">你问我这套裙子美不美，女孩，你穿啥都很美</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/音乐节合照2.webp" alt="音乐节合照">
+          </div>
+          <p class="timeline-text">音乐节咱俩合照+1</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/图书馆自习.webp" alt="图书馆自习">
+          </div>
+          <p class="timeline-text">图书馆自习，还记得你总是开小差哈哈哈哈哈</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/电瓶车后座.webp" alt="电瓶车后座">
+          </div>
+          <p class="timeline-text">还记得你坐在我电瓶车的后座吗，我全身敏感肌哈哈哈哈哈哈哈</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/第一个520.webp" alt="第一个520">
+          </div>
+          <p class="timeline-text">我们的第一个520</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/第一个520 2.jpg" alt="第一个520续">
+          </div>
+          <p class="timeline-text"></p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/美宝+1.webp" alt="美宝">
+          </div>
+          <p class="timeline-text">美宝</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/对戒.webp" alt="对戒">
+          </div>
+          <p class="timeline-text">对戒get</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="photo-placeholder photo-replaced">
+            <img src="images/祝世界上最好的女孩lsy生日快乐.webp" alt="生日快乐">
+          </div>
+          <p class="timeline-text">祝最美的女孩lsy生日快乐！</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="final-blessing" id="final-blessing">
+      <p class="blessing-text">祝世界上最好的女孩生日快乐🎂</p>
+      <div class="blessing-emoji">🎂🎈🎁💝✨</div>
+      <button class="continue-btn" onclick="goToPage(4)" style="margin-top: 1rem;">
+        点击继续 🎉
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PAGE 4: 烟花贺卡（完全重写）
+  ========================================== -->
+  <div class="page" id="page4" style="background-image: url('images/烟花图.webp'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2);"></div>
+
+    <div style="position: relative; z-index: 10; text-align: center;">
+      <h1 style="font-family: 'ZCOOL KuaiLe', cursive; font-size: clamp(2rem, 8vw, 4rem); color: white; text-shadow: 0 0 20px rgba(255,200,100,0.8), 0 0 40px rgba(255,150,50,0.6), 2px 2px 4px rgba(0,0,0,0.5); letter-spacing: 4px; margin-bottom: 1rem;">Happy Birthday 2 U</h1>
+      <div style="font-size: 3rem; margin-bottom: 2rem;">🎂🎉🎈</div>
+    </div>
+
+    <div style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 10; font-family: 'ZCOOL KuaiLe', cursive; font-size: 0.9rem; color: rgba(255,255,255,0.8); letter-spacing: 2px; background: rgba(0,0,0,0.3); padding: 0.5rem 1.2rem; border-radius: 20px;">made by 最爱你的朱姐</div>
+  </div>
+
+  <script>
+    /* ============================================
+       GLOBAL STATE
+    ============================================ */
+    let currentPage = 1;
+    let timelineObserverInitialized = false;
+
+    /* ============================================
+       RAIN EFFECT
+    ============================================ */
+    function createRain(container, count, hasThick = false) {
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'raindrop' + (hasThick && Math.random() > 0.6 ? ' thick' : '');
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.animationDuration = (Math.random() * 1.2 + 0.6) + 's';
+        drop.style.animationDelay = Math.random() * 1.5 + 's';
+        drop.style.opacity = Math.random() * 0.4 + 0.2;
+        container.appendChild(drop);
+      }
+    }
+
+    function initPage1Rain() {
+      createRain(document.getElementById('rain-container'), 30);
+    }
+
+    /* ============================================
+       PROGRESS BAR WITH PERCENTAGE
+    ============================================ */
+    function animateProgressBar() {
+      const progressBar = document.getElementById('progress-bar');
+      const progressText = document.getElementById('progress-text');
+      let progress = 0;
+      const duration = 3000;
+      const interval = 30;
+      const increment = 100 / (duration / interval);
+
+      const timer = setInterval(() => {
+        progress += increment;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(timer);
+        }
+        progressBar.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
+      }, interval);
+    }
+
+    /* ============================================
+       PAGE TRANSITIONS
+    ============================================ */
+    function goToPage(pageNum) {
+      if (pageNum === currentPage) return;
+
+      const currentPageEl = document.getElementById(`page${currentPage}`);
+      const nextPageEl = document.getElementById(`page${pageNum}`);
+      const overlay = document.getElementById('transition-overlay');
+
+      if (pageNum === 3 && currentPage === 2) {
+        performRainTransition(currentPageEl, nextPageEl);
+      } else {
+        performDefaultTransition(currentPageEl, nextPageEl, overlay);
+      }
+    }
+
+    function performDefaultTransition(currentPageEl, nextPageEl, overlay) {
+      overlay.classList.add('active');
+
+      setTimeout(() => {
+        currentPageEl.classList.remove('active');
+        currentPageEl.classList.add('exiting');
+        nextPageEl.classList.add('active');
+        currentPage = parseInt(nextPageEl.id.replace('page', ''));
+
+        setTimeout(() => {
+          overlay.classList.remove('active');
+          currentPageEl.classList.remove('exiting');
+
+          if (currentPage === 3 && !timelineObserverInitialized) {
+            initTimelineObserver();
+            timelineObserverInitialized = true;
+          }
+        }, 400);
+      }, 600);
+    }
+
+    // 增强版雨幕过渡 - 更明显
+    function performRainTransition(currentPageEl, nextPageEl) {
+      const rainTransition = document.getElementById('rain-transition');
+
+      // 阶段1：雨滴开始出现并增多
+      createRain(rainTransition, 60, true);
+      rainTransition.classList.add('active');
+
+      // 逐渐增加雨滴密度，最大100粒
+      let intensity = 60;
+      const intensityInterval = setInterval(() => {
+        intensity += 15;
+        if (intensity >= 100) {
+          clearInterval(intensityInterval);
+        }
+        createRain(rainTransition, intensity, true);
+      }, 150);
+
+      // 阶段2：雨幕完全笼罩后切换
+      setTimeout(() => {
+        currentPageEl.classList.remove('active');
+        currentPageEl.classList.add('exiting');
+        nextPageEl.classList.add('active');
+        currentPage = 3;
+
+        // 阶段3：保持雨幕一会儿，然后消散
+        setTimeout(() => {
+          rainTransition.classList.remove('active');
+
+          setTimeout(() => {
+            currentPageEl.classList.remove('exiting');
+            if (!timelineObserverInitialized) {
+              initTimelineObserver();
+              timelineObserverInitialized = true;
+            }
+          }, 800);
+        }, 1200);
+      }, 1800); // 总共约3秒的过渡时间
+    }
+
+    /* ============================================
+       TIMELINE INTERSECTION OBSERVER
+    ============================================ */
+    function initTimelineObserver() {
+      const items = document.querySelectorAll('.timeline-item');
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -20px 0px'
+      });
+
+      items.forEach(item => {
+        observer.observe(item);
+      });
+    }
+
+    /* ============================================
+       CONFETTI
+    ============================================ */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let isConfettiActive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Confetti {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 6 + 3;
+        this.speedX = (Math.random() - 0.5) * 10;
+        this.speedY = Math.random() * -10 - 4;
+        this.gravity = 0.35;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = (Math.random() - 0.5) * 6;
+        this.opacity = 1;
+        this.decay = Math.random() * 0.012 + 0.006;
+        this.color = this.randomColor();
+        this.shape = Math.random() > 0.5 ? 'circle' : 'square';
+      }
+
+      randomColor() {
+        const colors = ['#FFB4C8', '#D4A5FF', '#A8D8FF', '#B8F0D8', '#FFD4A8', '#FFE4A8', '#FFB4B4'];
+        return colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.speedY += this.gravity;
+        this.rotation += this.rotationSpeed;
+        this.opacity -= this.decay;
+        this.speedX *= 0.99;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+
+        if (this.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function createConfetti(x, y, count = 40) {
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push(new Confetti(x, y));
+      }
+      if (!isConfettiActive) {
+        isConfettiActive = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles = confettiParticles.filter(p => p.opacity > 0);
+
+      confettiParticles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        isConfettiActive = false;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (currentPage === 3) {
+        createConfetti(e.clientX, e.clientY, 40);
+      }
+    });
+
+    document.addEventListener('touchstart', (e) => {
+      if (currentPage === 3) {
+        const touch = e.touches[0];
+        createConfetti(touch.clientX, touch.clientY, 40);
+      }
+    }, { passive: true });
+
+    /* ============================================
+       INITIALIZATION
+    ============================================ */
+    function init() {
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      initPage1Rain();
+      animateProgressBar();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      init();
+    }
+  </script>
+
+</body>
+</html>
